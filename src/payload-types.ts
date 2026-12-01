@@ -72,6 +72,8 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    outreach: Outreach;
+    'gsc-reports': GscReport;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +96,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    outreach: OutreachSelect<false> | OutreachSelect<true>;
+    'gsc-reports': GscReportsSelect<false> | GscReportsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -112,10 +116,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'seo-settings': SeoSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -255,6 +261,10 @@ export interface Post {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    /**
+     * Editorial keywords for this article. They are saved for the SEO dashboard and are not Search Console queries.
+     */
+    keywordsUsed?: string[] | null;
   };
   /**
    * Short summary shown on the homepage hero and cards.
@@ -306,6 +316,15 @@ export interface Post {
     | {
         id?: string | null;
         name?: string | null;
+        slug?: string | null;
+        role?: string | null;
+        bio?: string | null;
+        profileUrls?:
+          | {
+              url?: string | null;
+              id?: string | null;
+            }[]
+          | null;
       }[]
     | null;
   /**
@@ -472,6 +491,28 @@ export interface Category {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Public role, shown only on a profile that also has a bio.
+   */
+  role?: string | null;
+  /**
+   * Public biography. A profile page is created only when this and a slug are set.
+   */
+  bio?: string | null;
+  /**
+   * Public links such as a personal site or LinkedIn. Only absolute http(s) URLs are published.
+   */
+  profileUrls?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -825,6 +866,45 @@ export interface Form {
   createdAt: string;
 }
 /**
+ * Off-page posts logged by hand. This is not Search Console data.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "outreach".
+ */
+export interface Outreach {
+  id: number;
+  platform: 'tumblr' | 'forum' | 'pinterest' | 'linkedin' | 'facebook' | 'instagram' | 'youtube' | 'other';
+  date: string;
+  linkedPost?: (number | null) | Post;
+  shortTitle?: string | null;
+  ourPage?: string | null;
+  postedUrl: string;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gsc-reports".
+ */
+export interface GscReport {
+  id: number;
+  cacheKey: string;
+  property: string;
+  fetchedAt: string;
+  report:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1033,6 +1113,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'outreach';
+        value: number | Outreach;
+      } | null)
+    | ({
+        relationTo: 'gsc-reports';
+        value: number | GscReport;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1247,6 +1335,7 @@ export interface PostsSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+        keywordsUsed?: T;
       };
   excerpt?: T;
   readingTime?: T;
@@ -1266,6 +1355,15 @@ export interface PostsSelect<T extends boolean = true> {
     | {
         id?: T;
         name?: T;
+        slug?: T;
+        role?: T;
+        bio?: T;
+        profileUrls?:
+          | T
+          | {
+              url?: T;
+              id?: T;
+            };
       };
   generateSlug?: T;
   slug?: T;
@@ -1395,6 +1493,16 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
+  bio?: T;
+  profileUrls?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1411,6 +1519,33 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "outreach_select".
+ */
+export interface OutreachSelect<T extends boolean = true> {
+  platform?: T;
+  date?: T;
+  linkedPost?: T;
+  shortTitle?: T;
+  ourPage?: T;
+  postedUrl?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gsc-reports_select".
+ */
+export interface GscReportsSelect<T extends boolean = true> {
+  cacheKey?: T;
+  property?: T;
+  fetchedAt?: T;
+  report?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1827,6 +1962,48 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-settings".
+ */
+export interface SeoSetting {
+  id: number;
+  showSearchConsole?: boolean | null;
+  showTopArticles?: boolean | null;
+  showBlogCount?: boolean | null;
+  showKeywords?: boolean | null;
+  showJsonLd?: boolean | null;
+  showFiles?: boolean | null;
+  showMissingSeo?: boolean | null;
+  showOutreach?: boolean | null;
+  googleRefreshToken?: string | null;
+  googleConnected?: boolean | null;
+  googleConnectedAt?: string | null;
+  selectedProperty?: string | null;
+  availableProperties?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastFetchAt?: string | null;
+  lastFinalDate?: string | null;
+  lastConnectionError?: string | null;
+  fileCheck?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -1937,6 +2114,32 @@ export interface FooterSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-settings_select".
+ */
+export interface SeoSettingsSelect<T extends boolean = true> {
+  showSearchConsole?: T;
+  showTopArticles?: T;
+  showBlogCount?: T;
+  showKeywords?: T;
+  showJsonLd?: T;
+  showFiles?: T;
+  showMissingSeo?: T;
+  showOutreach?: T;
+  googleRefreshToken?: T;
+  googleConnected?: T;
+  googleConnectedAt?: T;
+  selectedProperty?: T;
+  availableProperties?: T;
+  lastFetchAt?: T;
+  lastFinalDate?: T;
+  lastConnectionError?: T;
+  fileCheck?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

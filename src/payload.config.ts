@@ -5,31 +5,78 @@ import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
+import { GscReports } from './collections/GscReports'
 import { Media } from './collections/Media'
+import { Outreach } from './collections/Outreach'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
+import { SeoSettings } from './globals/SeoSettings'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { ensureRequiredForms } from './utilities/ensureRequiredForms'
 import { resetHiddenFormSubmissionColumnPrefs } from './utilities/resetHiddenFormSubmissionColumnPrefs'
 import { migrations } from './migrations'
+import { SITE_NAME, SITE_OG_IMAGE_PATH } from './utilities/siteInfo'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
+    meta: {
+      titleSuffix: `- ${SITE_NAME}`,
+      description: `${SITE_NAME} admin`,
+      icons: [
+        {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          url: '/favicon.svg',
+        },
+        {
+          rel: 'icon',
+          sizes: '32x32',
+          type: 'image/x-icon',
+          url: '/favicon.ico',
+        },
+      ],
+      defaultOGImageType: 'off',
+      openGraph: {
+        description: `${SITE_NAME} admin`,
+        images: [{ alt: SITE_NAME, url: SITE_OG_IMAGE_PATH }],
+        siteName: SITE_NAME,
+        title: SITE_NAME,
+      },
+    },
     components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeLogin: ['@/components/BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      afterNavLinks: ['@/components/admin/AfterNavLinks#AfterNavLinks'],
+      graphics: {
+        Icon: '@/components/admin/graphics/Icon#Icon',
+        Logo: '@/components/admin/graphics/Logo#Logo',
+      },
+      views: {
+        seoDashboard: {
+          Component: '@/components/admin/seo/SeoDashboard#SeoDashboard',
+          path: '/seo',
+          exact: true,
+          meta: {
+            title: 'SEO',
+            robots: { index: false, follow: false },
+          },
+        },
+        seoManagement: {
+          Component: '@/components/admin/seo/SeoManagement#SeoManagement',
+          path: '/seo-management',
+          exact: true,
+          meta: {
+            title: 'SEO management',
+            robots: { index: false, follow: false },
+          },
+        },
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -72,9 +119,18 @@ export default buildConfig({
     // To opt back in on CI: set PAYLOAD_RUN_PROD_MIGRATIONS=true
     ...(process.env.PAYLOAD_RUN_PROD_MIGRATIONS === 'true' ? { prodMigrations: migrations } : {}),
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [Pages, Posts, Media, Categories, Users, Outreach, GscReports],
+  i18n: {
+    translations: {
+      en: {
+        general: {
+          payloadSettings: 'Settings',
+        },
+      },
+    },
+  },
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, SeoSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

@@ -1,0 +1,599 @@
+.seo-admin {
+  padding-top: 1.5rem;
+  padding-bottom: 4rem;
+  color: var(--theme-text);
+
+  h1 {
+    margin: 0 0 0.45rem;
+    font-size: 2.15rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    margin: 0 0 0.45rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--seo-line);
+    font-size: 1.2rem;
+    color: var(--theme-text);
+  }
+
+  h3 {
+    margin: 1.5rem 0 0.55rem;
+    font-size: 0.95rem;
+    color: var(--seo-amber);
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+    line-height: 1.5;
+  }
+
+  &__kicker {
+    margin: 0 0 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--seo-blue);
+  }
+
+  &__lede,
+  &__note {
+    max-width: 68rem;
+    color: var(--seo-note);
+  }
+
+  &__lede {
+    margin-bottom: 0;
+    font-size: 1rem;
+  }
+
+  &__mast {
+    margin-bottom: 1.25rem;
+  }
+
+  &__card {
+    background: var(--seo-card);
+    border: 1px solid var(--seo-line);
+    border-radius: 12px;
+    padding: 1.25rem 1.3rem 1.2rem;
+    margin-bottom: 1.15rem;
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--theme-text) 5%, transparent);
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+
+      &::before {
+        content: '';
+        width: 0.45rem;
+        height: 1.15rem;
+        border-radius: 99px;
+        background: var(--seo-blue);
+        flex: none;
+      }
+    }
+
+    &:nth-of-type(4n + 2) h2::before {
+      background: var(--seo-violet);
+    }
+
+    &:nth-of-type(4n + 3) h2::before {
+      background: var(--seo-amber);
+    }
+
+    &:nth-of-type(4n) h2::before {
+      background: var(--seo-teal);
+    }
+  }
+
+  &__jump {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 1.15rem;
+    padding: 0.7rem 0;
+    background: var(--theme-bg, var(--seo-surface));
+
+    a {
+      border: 1px solid color-mix(in srgb, var(--seo-blue) 45%, var(--seo-line));
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      background: color-mix(in srgb, var(--seo-blue) 12%, var(--seo-surface));
+      color: var(--seo-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--seo-blue);
+        color: var(--seo-surface);
+      }
+    }
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 0.9rem 0 1.1rem;
+  }
+
+  &__stat {
+    background: var(--seo-surface);
+    border: 1px solid var(--seo-line);
+    border-left-width: 5px;
+    border-radius: 10px;
+    padding: 0.9rem 1rem 0.95rem;
+
+    span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--seo-note);
+    }
+
+    strong {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 1.85rem;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__stat--ghost {
+    min-height: 5.2rem;
+    border-left-color: transparent;
+    background: linear-gradient(
+      90deg,
+      var(--theme-elevation-100),
+      var(--theme-elevation-150),
+      var(--theme-elevation-100)
+    );
+    background-size: 200% 100%;
+    animation: seo-shimmer 1.2s ease-in-out infinite;
+  }
+
+  &__stat--clicks {
+    border-left-color: var(--seo-blue);
+    background: color-mix(in srgb, var(--seo-blue) 16%, var(--seo-surface));
+
+    strong {
+      color: var(--seo-blue);
+    }
+  }
+
+  &__stat--impressions {
+    border-left-color: var(--seo-violet);
+    background: color-mix(in srgb, var(--seo-violet) 16%, var(--seo-surface));
+
+    strong {
+      color: var(--seo-violet);
+    }
+  }
+
+  &__stat--ctr {
+    border-left-color: var(--seo-amber);
+    background: color-mix(in srgb, var(--seo-amber) 16%, var(--seo-surface));
+
+    strong {
+      color: var(--seo-amber);
+    }
+  }
+
+  &__stat--position {
+    border-left-color: var(--seo-teal);
+    background: color-mix(in srgb, var(--seo-teal) 16%, var(--seo-surface));
+
+    strong {
+      color: var(--seo-teal);
+    }
+  }
+
+  &__charts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 0.35rem;
+  }
+
+  &__chart {
+    margin: 0;
+    padding: 0.75rem 0.75rem 0.45rem;
+    border: 1px solid var(--seo-line);
+    border-radius: 10px;
+    background: var(--seo-surface);
+
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--theme-text);
+
+      strong {
+        font-variant-numeric: tabular-nums;
+        color: currentColor;
+      }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+
+      text {
+        fill: currentColor;
+      }
+    }
+  }
+
+  &__chart--clicks {
+    color: var(--seo-blue);
+    border-color: color-mix(in srgb, var(--seo-blue) 50%, var(--seo-line));
+  }
+
+  &__chart--impressions {
+    color: var(--seo-violet);
+    border-color: color-mix(in srgb, var(--seo-violet) 50%, var(--seo-line));
+  }
+
+  &__chart--position {
+    color: var(--seo-teal);
+    border-color: color-mix(in srgb, var(--seo-teal) 50%, var(--seo-line));
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-top: 0.35rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.65rem 0.7rem;
+    border-bottom: 1px solid var(--seo-line);
+    vertical-align: middle;
+    color: var(--theme-text);
+  }
+
+  tbody tr:hover {
+    background: color-mix(in srgb, var(--seo-blue) 10%, transparent);
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--theme-text);
+    background: color-mix(in srgb, var(--seo-blue) 18%, var(--seo-card));
+  }
+
+  &__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 800;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    text-align: inherit;
+    justify-content: flex-start;
+  }
+
+  &__num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    white-space: nowrap;
+
+    .seo-admin__sort {
+      justify-content: flex-end;
+    }
+  }
+
+  &__num--clicks {
+    color: var(--seo-blue);
+  }
+
+  &__num--impressions {
+    color: var(--seo-violet);
+  }
+
+  &__num--ctr {
+    color: var(--seo-amber);
+  }
+
+  &__num--position {
+    color: var(--seo-teal);
+  }
+
+  &__rank {
+    width: 2.4rem;
+    color: var(--seo-note);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  &__quiet {
+    color: var(--seo-note);
+    font-weight: 600;
+  }
+
+  &__path {
+    word-break: break-all;
+  }
+
+  &__scroll {
+    max-height: 28rem;
+    overflow: auto;
+    margin-top: 0.35rem;
+    border: 1px solid var(--seo-line);
+    border-radius: 10px;
+  }
+
+  &__row--bad {
+    background: color-mix(in srgb, var(--seo-red) 16%, transparent);
+  }
+
+  &__row--warn {
+    background: color-mix(in srgb, var(--seo-amber) 14%, transparent);
+  }
+
+  &__device {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 9rem;
+  }
+
+  &__device-name {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+
+    strong {
+      color: var(--theme-text);
+    }
+
+    span {
+      color: var(--seo-blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__bar {
+    height: 0.55rem;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--seo-blue) 18%, var(--theme-elevation-150));
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--seo-blue);
+    }
+  }
+
+  &__bar--teal {
+    background: color-mix(in srgb, var(--seo-teal) 18%, var(--theme-elevation-150));
+
+    span {
+      background: var(--seo-teal);
+    }
+  }
+
+  &__keyword {
+    margin: 0 0 1.15rem;
+
+    a {
+      display: inline-block;
+      margin-bottom: 0.45rem;
+      font-weight: 750;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  &__chip {
+    border-radius: 999px;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.35;
+    background: color-mix(in srgb, var(--seo-violet) 16%, var(--seo-surface));
+    color: var(--seo-violet);
+    border: 1px solid color-mix(in srgb, var(--seo-violet) 35%, transparent);
+  }
+
+  &__missing {
+    margin: 0.2rem 0 0.6rem;
+    padding-left: 1.1rem;
+
+    a {
+      color: var(--seo-amber);
+      font-weight: 700;
+    }
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 0.1rem 0.3rem 0.1rem 0;
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    border: 1px solid transparent;
+    vertical-align: middle;
+  }
+
+  &__badge--good {
+    color: var(--seo-green);
+    background: color-mix(in srgb, var(--seo-green) 16%, var(--seo-surface));
+    border-color: color-mix(in srgb, var(--seo-green) 45%, transparent);
+  }
+
+  &__badge--warn {
+    color: var(--seo-amber);
+    background: color-mix(in srgb, var(--seo-amber) 16%, var(--seo-surface));
+    border-color: color-mix(in srgb, var(--seo-amber) 45%, transparent);
+  }
+
+  &__badge--bad {
+    color: var(--seo-red);
+    background: color-mix(in srgb, var(--seo-red) 16%, var(--seo-surface));
+    border-color: color-mix(in srgb, var(--seo-red) 48%, transparent);
+  }
+
+  &__badge--info {
+    color: var(--seo-info);
+    background: color-mix(in srgb, var(--seo-info) 14%, var(--seo-surface));
+    border-color: color-mix(in srgb, var(--seo-info) 40%, transparent);
+  }
+
+  &__badge--neutral {
+    color: var(--seo-note);
+    background: var(--theme-elevation-100);
+    border-color: var(--seo-line);
+  }
+
+  &__banner {
+    padding: 0.75rem 0.9rem;
+    margin: 0 0 0.9rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--seo-green);
+    background: color-mix(in srgb, var(--seo-green) 14%, var(--seo-surface));
+    color: var(--theme-text);
+    font-weight: 650;
+  }
+
+  &__banner--info {
+    border-left-color: var(--seo-blue);
+    background: color-mix(in srgb, var(--seo-blue) 12%, var(--seo-surface));
+  }
+
+  &__banner--warn {
+    border-left-color: var(--seo-amber);
+    background: color-mix(in srgb, var(--seo-amber) 16%, var(--seo-surface));
+  }
+
+  &__banner--bad {
+    border-left-color: var(--seo-red);
+    background: color-mix(in srgb, var(--seo-red) 14%, var(--seo-surface));
+  }
+
+  &__status {
+    margin: 0;
+    align-self: center;
+    color: var(--seo-amber);
+    font-weight: 800;
+  }
+
+  &__skeleton {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.4rem;
+
+    span {
+      display: block;
+      height: 0.85rem;
+      border-radius: 6px;
+      background: linear-gradient(
+        90deg,
+        var(--theme-elevation-100),
+        var(--theme-elevation-200),
+        var(--theme-elevation-100)
+      );
+      background-size: 200% 100%;
+      animation: seo-shimmer 1.2s ease-in-out infinite;
+    }
+  }
+
+  a:not(.btn) {
+    color: var(--seo-blue);
+    font-weight: 650;
+    text-underline-offset: 0.15em;
+
+    &:hover {
+      color: var(--seo-violet);
+    }
+  }
+
+  & #{&}__jump a {
+    color: var(--seo-blue);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--seo-blue);
+      color: var(--seo-surface);
+    }
+  }
+}
+
+@keyframes seo-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .seo-admin__charts,
+  .seo-admin__stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .seo-admin {
+    padding-top: 1rem;
+  }
+
+  .seo-admin__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seo-admin__skeleton span,
+  .seo-admin__stat--ghost {
+    animation: none;
+  }
+}

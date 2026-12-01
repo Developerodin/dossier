@@ -1,0 +1,23 @@
+.seo-admin {
+  --seo-blue: #1d4ed8;
+  --seo-violet: #6d28d9;
+  --seo-amber: #b45309;
+  --seo-teal: #0f766e;
+  --seo-red: #b91c1c;
+  --seo-green: #15803d;
+  --seo-info: #1d4ed8;
+  --seo-note: color-mix(in srgb, var(--theme-text) 78%, transparent);
+  --seo-line: color-mix(in srgb, var(--theme-text) 16%, var(--theme-elevation-150));
+  --seo-card: var(--theme-elevation-50);
+  --seo-surface: var(--theme-elevation-0);
+}
+
+html[data-theme='dark'] .seo-admin {
+  --seo-blue: #93c5fd;
+  --seo-violet: #d8b4fe;
+  --seo-amber: #fbbf24;
+  --seo-teal: #5eead4;
+  --seo-red: #fca5a5;
+  --seo-green: #86efac;
+  --seo-info: #93c5fd;
+}

@@ -22,3 +22,6 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 .env*
+
+# Google OAuth client files. Credentials belong in .env only.
+client_secret_*.json

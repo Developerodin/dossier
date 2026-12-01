@@ -12,6 +12,9 @@ declare global {
       S3_ENDPOINT?: string
       S3_PUBLIC_URL?: string
       S3_FORCE_PATH_STYLE?: string
+      GOOGLE_CLIENT_ID?: string
+      GOOGLE_CLIENT_SECRET?: string
+      GOOGLE_REDIRECT_URI?: string
     }
   }
 }

@@ -1,0 +1,31 @@
+.admin-logo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.admin-logo__img {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+.admin-logo__img--on-dark {
+  display: none;
+}
+
+html[data-theme='dark'] {
+  .admin-logo__img--on-light {
+    display: none;
+  }
+
+  .admin-logo__img--on-dark {
+    display: block;
+  }
+}
+
+.admin-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
