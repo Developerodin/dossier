@@ -3,14 +3,17 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL } from '@/utilities/getURL'
+import { findPublicAuthors } from '@/utilities/publicAuthors'
+
+const withLastmod = (loc: string, lastmod?: string | null): ISitemapField =>
+  lastmod ? { loc, lastmod } : { loc }
 
 const getPagesSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
-    const SITE_URL = getServerSideURL()
 
-    const [results, latestPost] = await Promise.all([
+    const [results, latestPost, authors] = await Promise.all([
       payload.find({
         collection: 'pages',
         overrideAccess: false,
@@ -44,25 +47,30 @@ const getPagesSitemap = unstable_cache(
           updatedAt: true,
         },
       }),
+      findPublicAuthors(),
     ])
 
-    const dateFallback = new Date().toISOString()
-    const latestContent = latestPost.docs[0]?.updatedAt || dateFallback
-
+    const latestContent = latestPost.docs[0]?.updatedAt
+    const home = canonicalURL('/')
     const entries = new Map<string, ISitemapField>([
-      [`${SITE_URL}/`, { loc: `${SITE_URL}/`, lastmod: latestContent }],
-      [`${SITE_URL}/posts`, { loc: `${SITE_URL}/posts`, lastmod: latestContent }],
-      [`${SITE_URL}/search`, { loc: `${SITE_URL}/search`, lastmod: latestContent }],
-      [`${SITE_URL}/contact`, { loc: `${SITE_URL}/contact`, lastmod: dateFallback }],
+      [home, withLastmod(home, latestContent)],
+      [canonicalURL('/posts'), withLastmod(canonicalURL('/posts'), latestContent)],
     ])
 
     for (const page of results.docs || []) {
-      if (!page?.slug) continue
-      const loc = page.slug === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${page.slug}`
-      entries.set(loc, {
-        loc,
-        lastmod: page.slug === 'home' ? latestContent : page.updatedAt || dateFallback,
-      })
+      if (!page?.slug || page.slug === 'search') continue
+      const loc = page.slug === 'home' ? home : canonicalURL(`/${page.slug}`)
+      const lastmod = page.slug === 'home' ? latestContent : page.updatedAt
+      entries.set(loc, withLastmod(loc, lastmod))
+    }
+
+    if (!entries.has(canonicalURL('/contact'))) {
+      entries.set(canonicalURL('/contact'), { loc: canonicalURL('/contact') })
+    }
+
+    for (const author of authors) {
+      const loc = canonicalURL(`/authors/${author.slug}`)
+      entries.set(loc, withLastmod(loc, author.updatedAt))
     }
 
     return [...entries.values()]

@@ -1,8 +1,8 @@
 'use client'
 
 import { submitFormSubmission } from '@/utilities/submitFormSubmission'
+import { SITE_NAME } from '@/utilities/siteInfo'
 import { ChevronDown, Send, User } from 'lucide-react'
-import Link from 'next/link'
 import React, { FormEvent, useState } from 'react'
 
 const SUBJECTS = [
@@ -38,7 +38,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ formId }) => {
     const privacy = data.get('privacy')
 
     if (!privacy) {
-      setError('Please agree to the Privacy Policy and Terms of Service.')
+      setError('Please confirm that we may use this message to respond to you.')
       return
     }
 
@@ -114,7 +114,10 @@ export const ContactForm: React.FC<ContactFormProps> = ({ formId }) => {
             <label className="contact-form__field">
               <span className="contact-form__label">Email Address</span>
               <span className="contact-form__input-wrap">
-                <span className="contact-form__input-icon contact-form__input-icon--at" aria-hidden="true">
+                <span
+                  className="contact-form__input-icon contact-form__input-icon--at"
+                  aria-hidden="true"
+                >
                   @
                 </span>
                 <input
@@ -159,16 +162,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ formId }) => {
 
           <label className="contact-form__privacy">
             <input className="contact-form__checkbox" type="checkbox" name="privacy" required />
-            <span>
-              I agree to the{' '}
-              <Link href="/privacy" className="contact-form__link">
-                Privacy Policy
-              </Link>{' '}
-              and{' '}
-              <Link href="/terms" className="contact-form__link">
-                Terms of Service
-              </Link>
-            </span>
+            <span>I agree that {SITE_NAME} may use this message to respond to my inquiry.</span>
           </label>
 
           {error ? (

@@ -9,13 +9,14 @@ import { AdBanner } from '@/components/magazine/AdBanner'
 import { PostTabsSidebar } from '@/components/magazine/PostTabsSidebar'
 import { SidebarNewsletter } from '@/components/magazine/SidebarNewsletter'
 import { MostShareList } from '@/components/home/MostShareList'
+import { PostComments } from './PostComments'
 import { PostShareButtons } from './PostShareButtons'
 import { PostViewTracker } from './PostViewTracker'
 import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
-import { formatAuthors } from '@/utilities/formatAuthors'
 import { formatCount } from '@/utilities/formatCount'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { SITE_NAME } from '@/utilities/siteInfo'
 
 import './post.css'
 
@@ -50,10 +51,16 @@ export const PostArticle: React.FC<PostArticleProps> = ({
   shareUrl,
 }) => {
   const primaryCategory = post.categories?.find((cat) => typeof cat === 'object' && cat !== null)
-  const authorName =
-    post.populatedAuthors && post.populatedAuthors.length > 0
-      ? formatAuthors(post.populatedAuthors)
-      : null
+  const people = (post.populatedAuthors || []).filter(
+    (author): author is NonNullable<typeof author> & { name: string } => Boolean(author?.name),
+  )
+  const authorsWithBios = people.filter((author) => Boolean(author.bio?.trim()))
+  const publishedAt = post.publishedAt
+  const updatedAt = post.updatedAt
+  const showUpdated =
+    Boolean(publishedAt) &&
+    Boolean(updatedAt) &&
+    new Date(updatedAt as string).getTime() - new Date(publishedAt as string).getTime() > 60_000
 
   return (
     <article className="mag-post">
@@ -74,14 +81,28 @@ export const PostArticle: React.FC<PostArticleProps> = ({
           <header className="mag-post__header">
             <h1 className="mag-post__title">{post.title}</h1>
             <div className="mag-post__byline">
-              {authorName && <p className="mag-post__author">{authorName}</p>}
+              <p className="mag-post__author">
+                {people.length > 0
+                  ? people.map((author, index) => {
+                      const href =
+                        author.slug && author.bio?.trim() ? `/authors/${author.slug}` : null
+                      return (
+                        <span key={author.id || author.name}>
+                          {index > 0 ? (index === people.length - 1 ? ' and ' : ', ') : null}
+                          {href ? <Link href={href}>{author.name}</Link> : author.name}
+                        </span>
+                      )
+                    })
+                  : SITE_NAME}
+              </p>
               <div className="mag-post__meta">
                 {post.viewCount != null && <span>{formatCount(post.viewCount)} views</span>}
                 {post.readingTime && <span>{post.readingTime} min read</span>}
-                {post.publishedAt && (
-                  <time dateTime={post.publishedAt}>
-                    Updated {formatDateTime(post.publishedAt)}
-                  </time>
+                {publishedAt && (
+                  <time dateTime={publishedAt}>Published {formatDateTime(publishedAt)}</time>
+                )}
+                {showUpdated && updatedAt && (
+                  <time dateTime={updatedAt}>Updated {formatDateTime(updatedAt)}</time>
                 )}
               </div>
               <PostShareButtons postId={post.id} title={post.title} url={shareUrl} />
@@ -118,10 +139,21 @@ export const PostArticle: React.FC<PostArticleProps> = ({
             </div>
           )}
 
-          {authorName && (
+          {authorsWithBios.length > 0 && (
             <aside className="mag-post__author-box">
-              <h2>{authorName}</h2>
-              <p>Contributing writer at dossier</p>
+              {authorsWithBios.map((author) => (
+                <div key={author.id || author.name}>
+                  <h2>
+                    {author.slug ? (
+                      <Link href={`/authors/${author.slug}`}>{author.name}</Link>
+                    ) : (
+                      author.name
+                    )}
+                  </h2>
+                  {author.role?.trim() ? <p>{author.role}</p> : null}
+                  <p>{author.bio}</p>
+                </div>
+              ))}
             </aside>
           )}
 
@@ -161,6 +193,8 @@ export const PostArticle: React.FC<PostArticleProps> = ({
               ) : null}
             </nav>
           )}
+
+          <PostComments postId={post.id} />
         </div>
 
         <aside className="mag-post__sidebar">

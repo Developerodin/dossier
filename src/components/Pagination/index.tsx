@@ -28,7 +28,7 @@ export const Pagination: React.FC<{
   const hasExtraPrevPages = page - 1 > 1
   const hasExtraNextPages = page + 1 < totalPages
 
-  const hrefFor = (n: number) => `${basePath}/page/${n}`
+  const hrefFor = (n: number) => (n <= 1 ? basePath : `${basePath}/page/${n}`)
 
   return (
     <div className={cn('my-12', className)}>

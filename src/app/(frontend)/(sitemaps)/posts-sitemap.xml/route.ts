@@ -4,38 +4,62 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 
 import type { Media } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL } from '@/utilities/getURL'
+import { isAbsoluteHttpUrl } from '@/utilities/httpUrl'
 
-const toImageEntry = (image: unknown, siteURL: string, title: string) => {
+type CachedImage = {
+  loc: string
+  title?: string
+  caption?: string
+}
+
+type CachedEntry = {
+  loc: string
+  lastmod?: string
+  images?: CachedImage[]
+}
+
+const toImageEntry = (image: unknown, title: string): CachedImage | null => {
   if (!image || typeof image !== 'object' || !('url' in image)) return null
   const media = image as Media
   const raw = typeof media.url === 'string' ? media.url.trim() : ''
-  // A missing URL must be omitted. Emitting a string (or the literal
-  // "undefined") makes next-sitemap write <image:loc>undefined</image:loc>,
-  // which Google rejects for the whole sitemap.
   if (!raw || raw === 'undefined' || raw === 'null') return null
 
-  let loc: URL
-  try {
-    loc = new URL(raw, siteURL)
-  } catch {
-    return null
-  }
-
-  if (loc.protocol !== 'http:' && loc.protocol !== 'https:') return null
-  if (!loc.href) return null
+  const loc = raw.startsWith('/') ? canonicalURL(raw) : raw
+  // Keep a string inside unstable_cache. A URL object serializes to {} and
+  // next-sitemap then prints <image:loc>undefined</image:loc>.
+  if (!isAbsoluteHttpUrl(loc)) return null
 
   return {
     loc,
     title,
-    ...(media.alt ? { caption: media.alt } : {}),
+    ...(typeof media.alt === 'string' && media.alt.trim() ? { caption: media.alt } : {}),
   }
 }
+
+const toSitemapFields = (entries: CachedEntry[]): ISitemapField[] =>
+  entries.map((entry) => {
+    const images = (entry.images || []).flatMap((image) => {
+      if (!isAbsoluteHttpUrl(image.loc)) return []
+      return [
+        {
+          loc: new URL(image.loc),
+          ...(image.title ? { title: image.title } : {}),
+          ...(image.caption ? { caption: image.caption } : {}),
+        },
+      ]
+    })
+
+    return {
+      loc: entry.loc,
+      ...(entry.lastmod ? { lastmod: entry.lastmod } : {}),
+      ...(images.length ? { images } : {}),
+    }
+  })
 
 const getPostsSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
-    const SITE_URL = getServerSideURL()
 
     const results = await payload.find({
       collection: 'posts',
@@ -61,17 +85,15 @@ const getPostsSitemap = unstable_cache(
       },
     })
 
-    const dateFallback = new Date().toISOString()
-
-    const sitemap: ISitemapField[] = results.docs
+    const sitemap: CachedEntry[] = results.docs
       ? results.docs
           .filter((post) => Boolean(post?.slug))
           .map((post) => {
-            const image = toImageEntry(post.heroImage, SITE_URL, post.title)
+            const image = toImageEntry(post.heroImage, post.title)
 
             return {
-              loc: `${SITE_URL}/posts/${post?.slug}`,
-              lastmod: post.updatedAt || dateFallback,
+              loc: canonicalURL(`/posts/${post.slug}`),
+              ...(post.updatedAt ? { lastmod: post.updatedAt } : {}),
               ...(image ? { images: [image] } : {}),
             }
           })
@@ -87,7 +109,7 @@ const getPostsSitemap = unstable_cache(
 )
 
 export async function GET() {
-  const sitemap = await getPostsSitemap()
+  const sitemap = toSitemapFields(await getPostsSitemap())
 
   return getServerSideSitemap(sitemap)
 }

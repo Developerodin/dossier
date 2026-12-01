@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { PostArticle } from '@/components/post/PostArticle'
-import { queryHomePosts } from '@/components/home/queryHomePosts'
+import { queryBreakingCards, queryHomePosts } from '@/components/home/queryHomePosts'
 import { queryMostSharedPosts } from '@/components/home/querySidebarPosts'
 import { queryTrendingPosts } from '@/components/home/queryTrendingPosts'
 import configPromise from '@payload-config'
@@ -21,7 +21,8 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { JsonLd } from '@/components/JsonLd'
 import { getPrimaryCategory } from '@/utilities/primaryCategory'
-import { breadcrumbSchema, newsArticleSchema } from '@/utilities/structuredData'
+import { articleGraphSchema } from '@/utilities/structuredData'
+import { absoluteHttpUrls } from '@/utilities/httpUrl'
 
 import '@/components/magazine/magazine.css'
 
@@ -59,16 +60,25 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
-  const [homePosts, trending, mostShared, headerData, footerData, newsletterFormId, adjacent] =
-    await Promise.all([
-      queryHomePosts(),
-      queryTrendingPosts(),
-      queryMostSharedPosts(5),
-      getCachedGlobal('header', 1)(),
-      getCachedGlobal('footer', 1)(),
-      queryFormIdByTitle(NEWSLETTER_FORM_TITLE)(),
-      queryAdjacentPosts({ slug: decodedSlug, publishedAt: post.publishedAt }),
-    ])
+  const [
+    homePosts,
+    breakingCards,
+    trending,
+    mostShared,
+    headerData,
+    footerData,
+    newsletterFormId,
+    adjacent,
+  ] = await Promise.all([
+    queryHomePosts(),
+    queryBreakingCards(),
+    queryTrendingPosts(),
+    queryMostSharedPosts(5),
+    getCachedGlobal('header', 1)(),
+    getCachedGlobal('footer', 1)(),
+    queryFormIdByTitle(NEWSLETTER_FORM_TITLE)(),
+    queryAdjacentPosts({ slug: decodedSlug, publishedAt: post.publishedAt }),
+  ])
 
   const shareUrl = `${getServerSideURL()}${url}`
   const primaryCategory = getPrimaryCategory(post.categories)
@@ -76,16 +86,17 @@ export default async function Post({ params: paramsPromise }: Args) {
   return (
     <>
       <JsonLd
-        data={[
-          newsArticleSchema(post),
-          breadcrumbSchema([
+        data={articleGraphSchema(
+          post,
+          [
             { name: 'Home', path: '/' },
             ...(primaryCategory
               ? [{ name: primaryCategory.title, path: `/categories/${primaryCategory.slug}` }]
               : [{ name: 'Articles', path: '/posts' }]),
             { name: post.title, path: url },
-          ]),
-        ]}
+          ],
+          absoluteHttpUrls((footerData?.socialLinks || []).map((link) => link.url)),
+        )}
       />
       <PageClient />
 
@@ -96,7 +107,7 @@ export default async function Post({ params: paramsPromise }: Args) {
       <PostArticle
         post={post}
         trending={trending}
-        breaking={homePosts.breaking}
+        breaking={breakingCards}
         latest={homePosts.latest}
         mostShared={mostShared}
         prevPost={adjacent.prev}

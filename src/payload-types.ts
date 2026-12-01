@@ -74,6 +74,7 @@ export interface Config {
     users: User;
     outreach: Outreach;
     'gsc-reports': GscReport;
+    comments: Comment;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -98,6 +99,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     outreach: OutreachSelect<false> | OutreachSelect<true>;
     'gsc-reports': GscReportsSelect<false> | GscReportsSelect<true>;
+    comments: CommentsSelect<false> | CommentsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -905,6 +907,39 @@ export interface GscReport {
   createdAt: string;
 }
 /**
+ * New comments stay pending until you set status to Approved. Only approved comments appear on the post. Email and phone are never published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments".
+ */
+export interface Comment {
+  id: number;
+  /**
+   * The article this comment belongs to.
+   */
+  post: number | Post;
+  authorName: string;
+  body: string;
+  /**
+   * Private. Never shown on the site. Used only so editors can reach the commenter.
+   */
+  email?: string | null;
+  /**
+   * Private. Never shown on the site. Used only so editors can reach the commenter.
+   */
+  phone?: string | null;
+  /**
+   * Approved comments appear on the article. Pending and rejected comments stay hidden.
+   */
+  status: 'pending' | 'approved' | 'rejected';
+  /**
+   * Hashed visitor address used for rate limits. Not shown on the site.
+   */
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1121,6 +1156,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'gsc-reports';
         value: number | GscReport;
+      } | null)
+    | ({
+        relationTo: 'comments';
+        value: number | Comment;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1544,6 +1583,21 @@ export interface GscReportsSelect<T extends boolean = true> {
   property?: T;
   fetchedAt?: T;
   report?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments_select".
+ */
+export interface CommentsSelect<T extends boolean = true> {
+  post?: T;
+  authorName?: T;
+  body?: T;
+  email?: T;
+  phone?: T;
+  status?: T;
+  ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

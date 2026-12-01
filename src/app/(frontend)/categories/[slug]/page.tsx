@@ -14,7 +14,7 @@ import '@/components/category/category.css'
 import '@/components/magazine/magazine.css'
 import PageClient from './page.client'
 import { JsonLd } from '@/components/JsonLd'
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { SITE_NAME } from '@/utilities/siteInfo'
 import { breadcrumbSchema, collectionPageSchema } from '@/utilities/structuredData'
@@ -79,7 +79,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const description =
     data.category.description?.trim() ||
     `The latest ${data.category.title} news, analysis, and reporting from ${SITE_NAME}.`
-  const url = `${getServerSideURL()}/categories/${data.category.slug}`
+  const url = canonicalURL(`/categories/${data.category.slug}`)
 
   return {
     title,

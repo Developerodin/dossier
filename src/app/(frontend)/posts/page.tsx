@@ -7,20 +7,25 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import PageClient from './page.client'
-import { getServerSideURL } from '@/utilities/getURL'
+import { CATEGORY_POSTS_PER_PAGE } from '@/components/category'
+import { canonicalURL } from '@/utilities/getURL'
 import { SITE_NAME } from '@/utilities/siteInfo'
+import { draftMode } from 'next/headers'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
 export default async function Page() {
   const payload = await getPayload({ config: configPromise })
+  const { isEnabled: draft } = await draftMode()
 
   const posts = await payload.find({
     collection: 'posts',
     depth: 1,
-    limit: 12,
-    overrideAccess: false,
+    draft,
+    limit: CATEGORY_POSTS_PER_PAGE,
+    overrideAccess: draft,
+    where: draft ? undefined : { _status: { equals: 'published' } },
     select: {
       title: true,
       slug: true,
@@ -43,7 +48,7 @@ export default async function Page() {
         <PageRange
           collection="posts"
           currentPage={posts.page}
-          limit={12}
+          limit={CATEGORY_POSTS_PER_PAGE}
           totalDocs={posts.totalDocs}
         />
       </div>
@@ -63,6 +68,6 @@ export function generateMetadata(): Metadata {
   return {
     title: `Latest technology news and analysis | ${SITE_NAME}`,
     description: `Every article from ${SITE_NAME}, newest first: AI, startups, funding, big tech, and cybersecurity.`,
-    alternates: { canonical: `${getServerSideURL()}/posts` },
+    alternates: { canonical: canonicalURL('/posts') },
   }
 }

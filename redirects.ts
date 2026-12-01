@@ -23,5 +23,13 @@ export const redirects: NextConfig['redirects'] = async () => {
     permanent: true,
   }
 
-  return [wwwRedirect, internetExplorerRedirect]
+  // The homepage canonical is the origin with no slash. Every other trailing
+  // slash is the same document and should not be a second URL.
+  const trailingSlashRedirect = {
+    source: '/:path+/',
+    destination: '/:path+',
+    permanent: true,
+  }
+
+  return [wwwRedirect, trailingSlashRedirect, internetExplorerRedirect]
 }

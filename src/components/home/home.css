@@ -252,7 +252,8 @@ a.home-category:hover {
   flex-shrink: 0;
 }
 
-.home-breaking__item:not(:last-child)::after {
+.home-breaking__item:not(:last-child)::after,
+.home-breaking__marquee .home-breaking__item::after {
   content: '';
   position: absolute;
   right: calc(var(--space-8) / -2);
@@ -302,10 +303,16 @@ a.home-category:hover {
 .home-breaking__track {
   display: flex;
   width: max-content;
-  animation: home-breaking-scroll 40s linear infinite;
 }
 
-.home-breaking:hover .home-breaking__track {
+.home-breaking__track--ready {
+  animation-name: home-breaking-scroll;
+  animation-duration: var(--breaking-duration);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.home-breaking:hover .home-breaking__track--ready {
   animation-play-state: paused;
 }
 

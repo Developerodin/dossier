@@ -3,11 +3,14 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
+import { CATEGORY_POSTS_PER_PAGE } from '@/components/category'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { draftMode } from 'next/headers'
+import { notFound, permanentRedirect } from 'next/navigation'
 import React from 'react'
 import PageClient from './page.client'
-import { notFound } from 'next/navigation'
+import { canonicalURL } from '@/utilities/getURL'
 import { SITE_NAME } from '@/utilities/siteInfo'
 
 export const revalidate = 600
@@ -20,19 +23,30 @@ type Args = {
 
 export default async function Page({ params: paramsPromise }: Args) {
   const { pageNumber } = await paramsPromise
-  const payload = await getPayload({ config: configPromise })
-
   const sanitizedPageNumber = Number(pageNumber)
 
-  if (!Number.isInteger(sanitizedPageNumber)) notFound()
+  if (!Number.isInteger(sanitizedPageNumber) || sanitizedPageNumber < 1) notFound()
+  if (sanitizedPageNumber === 1) permanentRedirect('/posts')
+
+  const payload = await getPayload({ config: configPromise })
+  const { isEnabled: draft } = await draftMode()
 
   const posts = await payload.find({
     collection: 'posts',
     depth: 1,
-    limit: 12,
+    draft,
+    limit: CATEGORY_POSTS_PER_PAGE,
     page: sanitizedPageNumber,
-    overrideAccess: false,
+    overrideAccess: draft,
+    where: draft ? undefined : { _status: { equals: 'published' } },
   })
+
+  if (
+    posts.docs.length === 0 ||
+    (posts.totalPages != null && sanitizedPageNumber > posts.totalPages)
+  ) {
+    notFound()
+  }
 
   return (
     <div className="pt-8 pb-8">
@@ -47,7 +61,7 @@ export default async function Page({ params: paramsPromise }: Args) {
         <PageRange
           collection="posts"
           currentPage={posts.page}
-          limit={12}
+          limit={CATEGORY_POSTS_PER_PAGE}
           totalDocs={posts.totalDocs}
         />
       </div>
@@ -65,8 +79,12 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
+  const url = canonicalURL(`/posts/page/${pageNumber}`)
+
   return {
     title: `Latest technology news, page ${pageNumber || ''} | ${SITE_NAME}`,
+    description: `Latest technology news and analysis from ${SITE_NAME}, page ${pageNumber}.`,
+    alternates: { canonical: url },
   }
 }
 
@@ -75,13 +93,17 @@ export async function generateStaticParams() {
   const { totalDocs } = await payload.count({
     collection: 'posts',
     overrideAccess: false,
+    where: {
+      _status: {
+        equals: 'published',
+      },
+    },
   })
 
-  const totalPages = Math.ceil(totalDocs / 10)
-
+  const totalPages = Math.ceil(totalDocs / CATEGORY_POSTS_PER_PAGE)
   const pages: { pageNumber: string }[] = []
 
-  for (let i = 1; i <= totalPages; i++) {
+  for (let i = 2; i <= totalPages; i++) {
     pages.push({ pageNumber: String(i) })
   }
 

@@ -1,7 +1,7 @@
 import type { Category, Post } from '@/payload-types'
 
 import { getImageURL } from './generateMeta'
-import { getServerSideURL } from './getURL'
+import { canonicalURL } from './getURL'
 import {
   EDITORIAL_CATEGORY_SLUGS,
   SITE_ALTERNATE_NAMES,
@@ -13,84 +13,65 @@ import {
 
 type Schema = Record<string, unknown>
 
-const organizationId = () => `${getServerSideURL()}/#organization`
-const websiteId = () => `${getServerSideURL()}/#website`
+const organizationId = () => `${canonicalURL('/')}#organization`
+const websiteId = () => `${canonicalURL('/')}#website`
 
-export const organizationSchema = (): Schema => {
-  const siteURL = getServerSideURL()
+const publisherLogo = () => ({
+  '@type': 'ImageObject',
+  url: `${canonicalURL('/')}${SITE_LOGO_PATH}`,
+  width: 948,
+  height: 235,
+})
 
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'NewsMediaOrganization',
-    '@id': organizationId(),
-    name: SITE_NAME,
-    alternateName: SITE_ALTERNATE_NAMES,
-    url: `${siteURL}/`,
-    description: SITE_DESCRIPTION,
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteURL}${SITE_LOGO_PATH}`,
-      width: 948,
-      height: 235,
-    },
-    knowsAbout: [
-      'Artificial intelligence',
-      'Startups',
-      'Venture capital',
-      'Big Tech',
-      'Cybersecurity',
-    ],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'editorial',
-      url: `${siteURL}/contact`,
-      availableLanguage: 'English',
-    },
+const organizationNode = (sameAs?: string[]): Schema => ({
+  '@type': 'NewsMediaOrganization',
+  '@id': organizationId(),
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
+  url: canonicalURL('/'),
+  description: SITE_DESCRIPTION,
+  logo: publisherLogo(),
+  knowsAbout: [
+    'Artificial intelligence',
+    'Startups',
+    'Venture capital',
+    'Big Tech',
+    'Cybersecurity',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'editorial',
+    url: canonicalURL('/contact'),
+    availableLanguage: 'English',
+  },
+  ...(sameAs?.length ? { sameAs } : {}),
+})
+
+const namedAuthors = (post: Post) =>
+  (post.populatedAuthors || []).filter(
+    (author): author is NonNullable<typeof author> & { name: string } => Boolean(author?.name),
+  )
+
+const authorNodes = (post: Post): Schema[] => {
+  const people = namedAuthors(post)
+
+  if (!people.length) {
+    return [{ '@type': 'Organization', name: SITE_NAME, url: canonicalURL('/') }]
   }
+
+  return people.map((author) => {
+    const hasProfile = Boolean(author.slug && author.bio?.trim())
+
+    return {
+      '@type': 'Person',
+      name: author.name,
+      ...(hasProfile ? { url: canonicalURL(`/authors/${author.slug}`) } : {}),
+    }
+  })
 }
 
-export const websiteSchema = (): Schema => {
-  const siteURL = getServerSideURL()
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': websiteId(),
-    name: SITE_NAME,
-    alternateName: SITE_ALTERNATE_NAMES,
-    url: `${siteURL}/`,
-    description: SITE_DESCRIPTION,
-    inLanguage: SITE_LANGUAGE,
-    publisher: { '@id': organizationId() },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteURL}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
-  }
-}
-
-export const breadcrumbSchema = (items: { name: string; path: string }[]): Schema => {
-  const siteURL = getServerSideURL()
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: `${siteURL}${item.path}`,
-    })),
-  }
-}
-
-export const newsArticleSchema = (post: Post): Schema => {
-  const siteURL = getServerSideURL()
-  const url = `${siteURL}/posts/${post.slug}`
+const newsArticleNode = (post: Post): Schema => {
+  const url = canonicalURL(`/posts/${post.slug}`)
   const allCategories = (post.categories || []).filter(
     (item): item is Category => typeof item === 'object' && item !== null,
   )
@@ -98,14 +79,10 @@ export const newsArticleSchema = (post: Post): Schema => {
     (category) => !EDITORIAL_CATEGORY_SLUGS.includes(category.slug as string),
   )
   const categories = topicCategories.length ? topicCategories : allCategories
-  const authors = (post.populatedAuthors || [])
-    .map((author) => author.name)
-    .filter((name): name is string => Boolean(name))
   const image = getImageURL(post.heroImage || post.meta?.image)
   const description = (post.meta?.description || post.excerpt || '').trim()
 
   return {
-    '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     '@id': `${url}#article`,
     headline: post.title.slice(0, 110),
@@ -115,10 +92,14 @@ export const newsArticleSchema = (post: Post): Schema => {
     image: [image],
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt,
-    author: authors.length
-      ? authors.map((name) => ({ '@type': 'Person', name }))
-      : [{ '@type': 'Organization', name: SITE_NAME, url: `${siteURL}/` }],
-    publisher: { '@id': organizationId() },
+    author: authorNodes(post),
+    publisher: {
+      '@type': 'NewsMediaOrganization',
+      '@id': organizationId(),
+      name: SITE_NAME,
+      url: canonicalURL('/'),
+      logo: publisherLogo(),
+    },
     isPartOf: { '@id': websiteId() },
     ...(categories.length
       ? {
@@ -132,13 +113,61 @@ export const newsArticleSchema = (post: Post): Schema => {
   }
 }
 
+const breadcrumbNode = (items: { name: string; path: string }[]): Schema => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.name,
+    item: canonicalURL(item.path),
+  })),
+})
+
+export const organizationSchema = (sameAs?: string[]): Schema => ({
+  '@context': 'https://schema.org',
+  ...organizationNode(sameAs),
+})
+
+export const websiteSchema = (): Schema => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': websiteId(),
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
+  url: canonicalURL('/'),
+  description: SITE_DESCRIPTION,
+  inLanguage: SITE_LANGUAGE,
+  publisher: { '@id': organizationId() },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${canonicalURL('/')}/search?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+})
+
+export const breadcrumbSchema = (items: { name: string; path: string }[]): Schema => ({
+  '@context': 'https://schema.org',
+  ...breadcrumbNode(items),
+})
+
+export const articleGraphSchema = (
+  post: Post,
+  breadcrumbs: { name: string; path: string }[],
+  sameAs?: string[],
+): Schema => ({
+  '@context': 'https://schema.org',
+  '@graph': [organizationNode(sameAs), newsArticleNode(post), breadcrumbNode(breadcrumbs)],
+})
+
 export const collectionPageSchema = (category: {
   title: string
   slug?: string | null
   description?: string | null
 }): Schema => {
-  const siteURL = getServerSideURL()
-  const url = `${siteURL}/categories/${category.slug}`
+  const url = canonicalURL(`/categories/${category.slug}`)
 
   return {
     '@context': 'https://schema.org',
@@ -150,5 +179,31 @@ export const collectionPageSchema = (category: {
     isPartOf: { '@id': websiteId() },
     about: { '@type': 'Thing', name: category.title },
     inLanguage: SITE_LANGUAGE,
+  }
+}
+
+export const profilePageSchema = (author: {
+  name: string
+  slug: string
+  role?: string | null
+  bio: string
+  profileUrls?: string[]
+}): Schema => {
+  const url = canonicalURL(`/authors/${author.slug}`)
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': url,
+    url,
+    name: author.name,
+    mainEntity: {
+      '@type': 'Person',
+      name: author.name,
+      description: author.bio,
+      url,
+      ...(author.role ? { jobTitle: author.role } : {}),
+      ...(author.profileUrls?.length ? { sameAs: author.profileUrls } : {}),
+    },
   }
 }

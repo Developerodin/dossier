@@ -16,6 +16,29 @@ export type HomePostsData = {
   mostShared: HomePostCard[]
 }
 
+/** Card fields for the article sidebar. The homepage strip uses the lean `breaking` list. */
+export const queryBreakingCards = cache(async (): Promise<BreakingNewsItem[]> => {
+  const { isEnabled: draft } = await draftMode()
+  const payload = await getPayload({ config: configPromise })
+  const publishedFilter = draft ? [] : [{ _status: { equals: 'published' as const } }]
+
+  const result = await payload.find({
+    collection: 'posts',
+    depth: 1,
+    draft,
+    limit: 12,
+    overrideAccess: draft,
+    pagination: false,
+    select: homeCardSelect,
+    sort: '-publishedAt',
+    where: {
+      and: [{ breakingNews: { equals: true } }, ...publishedFilter],
+    },
+  })
+
+  return result.docs as BreakingNewsItem[]
+})
+
 export const queryHomePosts = cache(async (): Promise<HomePostsData> => {
   const { isEnabled: draft } = await draftMode()
   const payload = await getPayload({ config: configPromise })
@@ -85,12 +108,15 @@ export const queryHomePosts = cache(async (): Promise<HomePostsData> => {
   const [breakingResult, latestResult, editorsFallbackResult] = await Promise.all([
     payload.find({
       collection: 'posts',
-      depth: 1,
+      depth: 0,
       draft,
-      limit: 12,
+      limit: 100,
       overrideAccess: draft,
       pagination: false,
-      select: homeCardSelect,
+      select: {
+        title: true,
+        slug: true,
+      },
       sort: '-publishedAt',
       where: {
         and: [{ breakingNews: { equals: true } }, ...publishedFilter],
@@ -106,10 +132,7 @@ export const queryHomePosts = cache(async (): Promise<HomePostsData> => {
       select: homeCardSelect,
       sort: '-publishedAt',
       where: {
-        and: [
-          ...(featuredId ? [{ id: { not_equals: featuredId } }] : []),
-          ...publishedFilter,
-        ],
+        and: [...(featuredId ? [{ id: { not_equals: featuredId } }] : []), ...publishedFilter],
       },
     }),
     // Fallback when no posts are flagged as editor's picks yet

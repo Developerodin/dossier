@@ -9,6 +9,15 @@ export const getServerSideURL = () => {
   )
 }
 
+/** Origin with no trailing slash. The homepage canonical is this origin, not origin + "/". */
+export const canonicalURL = (path = '/') => {
+  const origin = getServerSideURL().replace(/\/+$/, '')
+  if (!path || path === '/') return origin
+
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  return `${origin}${normalized.replace(/\/+$/, '')}`
+}
+
 export const getClientSideURL = () => {
   if (canUseDOM) {
     const protocol = window.location.protocol

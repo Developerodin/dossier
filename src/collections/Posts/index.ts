@@ -15,6 +15,7 @@ import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { deletePostComments } from './hooks/deletePostComments'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
@@ -231,6 +232,16 @@ export const Posts: CollectionConfig<'posts'> = {
             }),
 
             MetaDescriptionField({}),
+            {
+              name: 'keywordsUsed',
+              type: 'text',
+              hasMany: true,
+              label: 'Keywords used',
+              admin: {
+                description:
+                  'Editorial keywords for this article. They are saved for the SEO dashboard and are not Search Console queries.',
+              },
+            },
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,
@@ -400,11 +411,34 @@ export const Posts: CollectionConfig<'posts'> = {
           name: 'name',
           type: 'text',
         },
+        {
+          name: 'slug',
+          type: 'text',
+        },
+        {
+          name: 'role',
+          type: 'text',
+        },
+        {
+          name: 'bio',
+          type: 'textarea',
+        },
+        {
+          name: 'profileUrls',
+          type: 'array',
+          fields: [
+            {
+              name: 'url',
+              type: 'text',
+            },
+          ],
+        },
       ],
     },
     slugField(),
   ],
   hooks: {
+    beforeDelete: [deletePostComments],
     afterChange: [revalidatePost],
     afterRead: [populateAuthors],
     afterDelete: [revalidateDelete],

@@ -5,7 +5,7 @@ import type { Media, Page, Post, Config } from '../payload-types'
 import { getMediaUrl } from './getMediaUrl'
 import { getPrimaryCategory } from './primaryCategory'
 import { mergeOpenGraph } from './mergeOpenGraph'
-import { getServerSideURL } from './getURL'
+import { canonicalURL, getServerSideURL } from './getURL'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OG_IMAGE_PATH, SITE_TAGLINE } from './siteInfo'
 
 const toAbsoluteMediaUrl = (pathOrUrl: string | null | undefined, serverUrl: string) => {
@@ -47,7 +47,7 @@ export const generateMeta = async (args: {
   const excerpt = doc && 'excerpt' in doc ? doc.excerpt : null
   const description = (doc?.meta?.description || excerpt || SITE_DESCRIPTION).trim()
 
-  const url = `${getServerSideURL()}${path ?? '/'}`
+  const url = canonicalURL(path ?? '/')
   const post = type === 'article' ? (doc as Partial<Post> | null) : null
   const section = post ? getPrimaryCategory(post.categories) : undefined
 

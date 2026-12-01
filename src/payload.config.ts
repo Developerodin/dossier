@@ -5,6 +5,7 @@ import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
+import { Comments } from './collections/Comments'
 import { GscReports } from './collections/GscReports'
 import { Media } from './collections/Media'
 import { Outreach } from './collections/Outreach'
@@ -119,7 +120,7 @@ export default buildConfig({
     // To opt back in on CI: set PAYLOAD_RUN_PROD_MIGRATIONS=true
     ...(process.env.PAYLOAD_RUN_PROD_MIGRATIONS === 'true' ? { prodMigrations: migrations } : {}),
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Outreach, GscReports],
+  collections: [Pages, Posts, Media, Categories, Users, Outreach, GscReports, Comments],
   i18n: {
     translations: {
       en: {

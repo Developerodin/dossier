@@ -231,6 +231,9 @@ export const seed = async ({
           ...imageBuffers[index],
           name: `${def.seed}.jpg`,
         },
+        context: {
+          disableRevalidate: true,
+        },
       }),
     ),
   )
@@ -250,6 +253,9 @@ export const seed = async ({
           slug: slugify(category.title),
           description: category.description,
           accentColor: category.accentColor,
+        },
+        context: {
+          disableRevalidate: true,
         },
       }),
     ),
@@ -303,7 +309,8 @@ export const seed = async ({
     {
       title: 'Google DeepMind unveils next-gen robotics foundation model',
       slug: 'deepmind-robotics-foundation-model',
-      excerpt: 'A new multimodal model aims to generalize robot skills across warehouses and homes.',
+      excerpt:
+        'A new multimodal model aims to generalize robot skills across warehouses and homes.',
       readingTime: 4,
       categories: ['Top Story', 'AI', 'Big Tech'],
       publishedAt: hoursAgo(20),
@@ -801,7 +808,8 @@ export const seed = async ({
     {
       title: 'SpaceX raises $1.5B in new funding round at $200B valuation',
       slug: 'spacex-raises-1-5b',
-      excerpt: 'Investors double down on Starship and Starlink as SpaceX closes another mega-round.',
+      excerpt:
+        'Investors double down on Starship and Starlink as SpaceX closes another mega-round.',
       readingTime: 3,
       categories: ['SpaceX', 'Funding', 'Trending'],
       publishedAt: hoursAgo(2),
@@ -1012,6 +1020,69 @@ export const seed = async ({
     },
   ]
 
+  // The breaking strip loads the newest 100. The hand-written set above only flags 9,
+  // so fill the rest with extra headlines the ticker can loop at a readable speed.
+  const extraBreakingSubjects = [
+    'a nationwide cloud outage',
+    'a chip export ruling',
+    'an AI model leak',
+    'a payments-network glitch',
+    'a zero-day in a browser engine',
+    'a surprise antitrust filing',
+    'a satellite launch delay',
+    'a data-center power cut',
+    'a startup acquisition rumor',
+    'a crypto exchange halt',
+    'a critical phone update',
+    'a bank API outage',
+    'a social network algorithm change',
+    'a robotics factory fire',
+    'a telecom cable cut',
+    'an app-store policy shift',
+    'a vaccine-lab cyberattack',
+    'a self-driving recall',
+    'a quantum-chip demo',
+    'a streaming rights dispute',
+  ]
+  const extraBreakingActions = [
+    'sends markets lower',
+    'forces companies to respond',
+    'draws regulator attention',
+    'spreads across major platforms',
+    'prompts emergency patches',
+  ]
+  const extraBreakingCategories = [
+    'AI',
+    'Startups',
+    'Cybersecurity',
+    'Big Tech',
+    'Funding',
+    'Cloud',
+    'FinTech',
+    'SaaS',
+  ]
+  const extraBreakingCount = 91
+
+  for (let i = 0; i < extraBreakingCount; i++) {
+    const subject = extraBreakingSubjects[i % extraBreakingSubjects.length]
+    const action =
+      extraBreakingActions[
+        Math.floor(i / extraBreakingSubjects.length) % extraBreakingActions.length
+      ]
+    const n = i + 1
+    postDefs.push({
+      title: `Breaking: ${subject} ${action}`,
+      slug: `breaking-extra-${n}`,
+      excerpt: `Developing story: ${subject} ${action}.`,
+      readingTime: 2,
+      categories: [extraBreakingCategories[i % extraBreakingCategories.length]],
+      publishedAt: hoursAgo(200 + n),
+      breakingNews: true,
+      viewCount: 5000 + n * 10,
+      shareCount: 200 + n,
+    })
+  }
+
   const createdPosts = []
 
   for (let i = 0; i < postDefs.length; i++) {
@@ -1136,10 +1207,7 @@ export const seed = async ({
       },
       data: {
         copyright: '© 2026 dossier.',
-        quickLinks: [
-          customLink('About', '/about'),
-          customLink('Contact', '/contact'),
-        ],
+        quickLinks: [customLink('About', '/about'), customLink('Contact', '/contact')],
         popularPages: [
           customLink('AI', '/categories/ai'),
           customLink('Startups', '/categories/startups'),
@@ -1170,4 +1238,3 @@ export const seed = async ({
 
   payload.logger.info('Seeded database successfully!')
 }
-

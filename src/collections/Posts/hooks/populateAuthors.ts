@@ -23,8 +23,14 @@ export const populateAuthors: CollectionAfterReadHook = async ({ doc, req, req: 
 
         if (authorDocs.length > 0) {
           doc.populatedAuthors = authorDocs.map((authorDoc) => ({
-            id: authorDoc.id,
+            id: authorDoc.id != null ? String(authorDoc.id) : undefined,
             name: authorDoc.name,
+            slug: authorDoc.slug,
+            role: authorDoc.role,
+            bio: authorDoc.bio,
+            profileUrls: (authorDoc.profileUrls || [])
+              .filter((entry) => Boolean(entry?.url))
+              .map((entry) => ({ url: entry.url })),
           }))
         }
       } catch {

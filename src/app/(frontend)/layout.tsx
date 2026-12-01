@@ -22,6 +22,8 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { JsonLd } from '@/components/JsonLd'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/utilities/siteInfo'
 import { organizationSchema, websiteSchema } from '@/utilities/structuredData'
+import { absoluteHttpUrls } from '@/utilities/httpUrl'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const caveat = Caveat({
   subsets: ['latin'],
@@ -31,6 +33,8 @@ const caveat = Caveat({
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
+  const footerData = await getCachedGlobal('footer', 0)()
+  const sameAs = absoluteHttpUrls((footerData?.socialLinks || []).map((link) => link.url))
 
   return (
     <html
@@ -43,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
         <link href="/llms.txt" rel="alternate" title={`${SITE_NAME} llms.txt`} type="text/plain" />
-        <JsonLd data={[organizationSchema(), websiteSchema()]} />
+        <JsonLd data={[organizationSchema(sameAs), websiteSchema()]} />
         <Script id="microsoft-clarity" strategy="afterInteractive">
           {`
             (function(c,l,a,r,i,t,y){

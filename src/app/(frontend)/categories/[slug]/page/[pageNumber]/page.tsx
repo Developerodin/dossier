@@ -1,5 +1,5 @@
 import type { Metadata } from 'next/types'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import React from 'react'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -14,6 +14,8 @@ import {
 import { Pagination } from '@/components/Pagination'
 import '@/components/category/category.css'
 import PageClient from '../../page.client'
+import { canonicalURL } from '@/utilities/getURL'
+import { SITE_NAME } from '@/utilities/siteInfo'
 
 export const revalidate = 600
 
@@ -29,12 +31,19 @@ export default async function CategoryPaginatedPage({ params: paramsPromise }: A
   const sanitizedPageNumber = Number(pageNumber)
 
   if (!Number.isInteger(sanitizedPageNumber) || sanitizedPageNumber < 1) notFound()
+  if (sanitizedPageNumber === 1) {
+    const category = await queryCategoryBySlug(slug)
+    if (!category?.slug) notFound()
+    permanentRedirect(`/categories/${category.slug}`)
+  }
 
   const data = await queryCategoryPage(slug, sanitizedPageNumber)
 
   if (!data) notFound()
 
   const { category, posts, page, totalPages } = data
+
+  if (posts.length === 0 || sanitizedPageNumber > totalPages) notFound()
   const paginationBase = `/categories/${category.slug}`
 
   return (
@@ -66,9 +75,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     }
   }
 
+  const url = canonicalURL(`/categories/${category.slug}/page/${pageNumber}`)
+
+  const summary =
+    category.description?.trim() || `${category.title} news from ${SITE_NAME}.`
+
   return {
-    title: `${category.title} — Page ${pageNumber}`,
-    description: category.description || undefined,
+    title: `${category.title} news, page ${pageNumber} | ${SITE_NAME}`,
+    description: `${summary} Page ${pageNumber}.`,
+    alternates: { canonical: url },
   }
 }
 
@@ -101,7 +116,7 @@ export async function generateStaticParams() {
 
     const totalPages = Math.ceil(totalDocs / CATEGORY_POSTS_PER_PAGE)
 
-    for (let i = 1; i <= totalPages; i++) {
+    for (let i = 2; i <= totalPages; i++) {
       params.push({ slug: category.slug, pageNumber: String(i) })
     }
   }

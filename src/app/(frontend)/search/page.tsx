@@ -86,6 +86,10 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 
 export function generateMetadata(): Metadata {
   return {
+    robots: {
+      index: false,
+      follow: true,
+    },
     title: `Search | ${SITE_NAME}`,
     description: `Search ${SITE_NAME} coverage of AI, startups, funding, big tech, and cybersecurity.`,
   }
